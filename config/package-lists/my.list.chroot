@@ -1,6 +1,7 @@
 xfce4
 xfce4-whiskermenu-plugin
-plank
+xfce4-pulseaudio-plugin
+xfce4-battery-plugin
 lightdm
 lightdm-gtk-greeter
 network-manager-gnome
@@ -9,4 +10,7 @@ cage
 weston
 zram-tools
 curl
+git
+sassc
+gtk2-engines-murrine
 ca-certificates
