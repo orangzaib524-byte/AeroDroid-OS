@@ -1,0 +1,39 @@
+name: Build Custom ChromeOS Lite
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Repo
+        uses: actions/checkout@v4
+
+      - name: Install Live-Build
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y live-build debootstrap
+
+      - name: Configure Debian Bookworm (Lightweight)
+        run: |
+          mkdir -p build && cd build
+          cp -r ../config .
+          lb config \
+            --distribution bookworm \
+            --architectures amd64 \
+            --binary-images iso-hybrid \
+            --archive-areas "main contrib non-free non-free-firmware" \
+            --apt-recommends false
+
+      - name: Build ISO
+        run: |
+          cd build
+          chmod +x config/hooks/normal/*.chroot
+          sudo lb build
+
+      - name: Upload ISO to GitHub
+        uses: actions/upload-artifact@v4
+        with:
+          name: ChromeOS-Lite-2GB-ISO
+          path: build/*.iso
