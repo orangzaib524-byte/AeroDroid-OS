@@ -6,15 +6,11 @@ echo "ALGO=lz4" > /etc/default/zramswap
 echo "PERCENT=50" >> /etc/default/zramswap
 
 # 2. ChromeOS Theme aur Tela Icons install karein
-GH_USER="vinceliuice"
-THEME_URL="https://github.com{GH_USER}/ChromeOS-gtk-theme.git"
-ICON_URL="https://github.com{GH_USER}/Tela-icon-theme.git"
-
-git clone --depth=1 "$THEME_URL" /tmp/chromeos-theme
+git clone --depth=1 https://github.com /tmp/chromeos-theme
 /tmp/chromeos-theme/install.sh -d /usr/share/themes -t default
 rm -rf /tmp/chromeos-theme
 
-git clone --depth=1 "$ICON_URL" /tmp/tela-icons
+git clone --depth=1 https://github.com /tmp/tela-icons
 /tmp/tela-icons/install.sh -d /usr/share/icons standard
 rm -rf /tmp/tela-icons
 
