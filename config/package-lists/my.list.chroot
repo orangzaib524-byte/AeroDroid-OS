@@ -1,0 +1,12 @@
+xfce4
+xfce4-whiskermenu-plugin
+plank
+lightdm
+lightdm-gtk-greeter
+network-manager-gnome
+chromium
+cage
+weston
+zram-tools
+curl
+ca-certificates
