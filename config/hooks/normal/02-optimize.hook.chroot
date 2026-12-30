@@ -5,16 +5,12 @@ set -e
 echo "ALGO=lz4" > /etc/default/zramswap
 echo "PERCENT=50" >> /etc/default/zramswap
 
-# 2. ChromeOS Theme aur Tela Icons install karein
-GH="https://github.com"
-THEME_REPO="${GH}vinceliuice/ChromeOS-gtk-theme.git"
-ICON_REPO="${GH}vinceliuice/Tela-icon-theme.git"
-
-git clone --depth=1 "$THEME_REPO" /tmp/chromeos-theme
+# 2. ChromeOS Theme aur Tela Icons install karein (Sahi Slash ke saath)
+git clone --depth=1 https://github.com /tmp/chromeos-theme
 /tmp/chromeos-theme/install.sh -d /usr/share/themes -t default
 rm -rf /tmp/chromeos-theme
 
-git clone --depth=1 "$ICON_REPO" /tmp/tela-icons
+git clone --depth=1 https://github.com /tmp/tela-icons
 /tmp/tela-icons/install.sh -d /usr/share/icons standard
 rm -rf /tmp/tela-icons
 
