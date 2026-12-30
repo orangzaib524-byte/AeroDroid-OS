@@ -1,15 +1,37 @@
 #!/bin/bash
 set -e
 
-# 2GB RAM ke liye ZRAM enable karein
+# 1. 2GB RAM ke liye ZRAM enable karein
 echo "ALGO=lz4" > /etc/default/zramswap
 echo "PERCENT=50" >> /etc/default/zramswap
 
-# Waydroid ko X11 (XFCE) mein chalane ke liye Desktop Shortcut
+# 2. ChromeOS Theme aur Icons download karke install karein
+apt-get install -y git gtk2-engines-murrine sassc
+git clone --depth=1 https://github.com /tmp/chromeos-theme
+/tmp/chromeos-theme/install.sh -d /usr/share/themes -t default
+rm -rf /tmp/chromeos-theme
+
+git clone --depth=1 https://github.com /tmp/tela-icons
+/tmp/tela-icons/install.sh -d /usr/share/icons standard
+rm -rf /tmp/tela-icons
+
+# 3. Naye user ke liye ChromeOS Theme aur Icons default set karein
+mkdir -p /etc/skel/.config/xfce4/xfconf/xfce-perchannel-xml
+cat << 'EOF' > /etc/skel/.config/xfce4/xfconf/xfce-perchannel-xml/xsettings.xml
+<?xml version="1.0" encoding="UTF-8"?>
+<channel name="xsettings" version="1.0">
+  <property name="Net" type="empty">
+    <property name="ThemeName" type="string" value="ChromeOS"/>
+    <property name="IconThemeName" type="string" value="Tela"/>
+  </property>
+</channel>
+EOF
+
+# 4. Waydroid (Android Apps) ka Desktop Shortcut
 mkdir -p /etc/skel/Desktop
 cat << 'EOF' > /etc/skel/Desktop/Android-Apps.desktop
 [Desktop Entry]
-Name=Android Apps (Waydroid)
+Name=Android Apps
 Exec=cage -- waydroid show-full-ui
 Icon=android
 Type=Application
