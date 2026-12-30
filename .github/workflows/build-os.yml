@@ -13,7 +13,7 @@ jobs:
       - name: Install Live-Build, Keyring & QEMU
         run: |
           sudo apt-get update
-          sudo apt-get install -y live-build debootstrap debian-archive-keyring qemu-system-x86 imagemagick
+          sudo apt-get install -y live-build debootstrap debian-archive-keyring qemu-system-x86 imagemagick netcat-openbsd
 
       - name: Configure Debian Bookworm
         run: |
@@ -21,7 +21,7 @@ jobs:
           cp -r ../config .
           D_HOST="deb.debian.org"
           D_PATH="debian"
-          MAIN_URL="http://${D_HOST}/${D_PATH}/"
+          MAIN_URL="http://${D_HOST}/${D_PATH}"
           lb config \
             --mode debian \
             --distribution bookworm \
@@ -31,6 +31,9 @@ jobs:
             --mirror-chroot "$MAIN_URL" \
             --mirror-binary "$MAIN_URL" \
             --security false \
+            --firmware-chroot false \
+            --firmware-binary false \
+            --debian-installer false \
             --archive-areas "main contrib non-free non-free-firmware" \
             --apt-recommends false
 
@@ -46,7 +49,7 @@ jobs:
           qemu-system-x86_64 -m 2048 -cdrom "$ISO_FILE" -display none -monitor unix:/tmp/qemu-mon,server,nowait &
           QEMU_PID=$!
           sleep 60
-          echo "screendump /tmp/desktop.ppm" | socat - UNIX-CONNECT:/tmp/qemu-mon || printf "screendump /tmp/desktop.ppm\n" | nc -U /tmp/qemu-mon
+          printf "screendump /tmp/desktop.ppm\n" | nc -U /tmp/qemu-mon
           sleep 3
           convert /tmp/desktop.ppm build/AeroDroid-Preview.png || cp /tmp/desktop.ppm build/AeroDroid-Preview.ppm
           kill $QEMU_PID || true
