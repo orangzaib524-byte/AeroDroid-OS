@@ -15,20 +15,32 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y live-build debootstrap debian-archive-keyring
 
+      - name: Auto-Fix URLs in Hooks
+        run: |
+          # Waydroid URL ko sahi karna
+          sed -i 's|https://waydro.id|https://waydro.id|g' config/hooks/normal/*.chroot
+          # ChromeOS Theme aur Tela Icons ke mukammal GitHub URLs set karna
+          sed -i 's|/tmp/chromeos-theme|https://github.com /tmp/chromeos-theme|g' config/hooks/normal/*.chroot
+          sed -i 's|https://github.com https://github.com|https://github.com|g' config/hooks/normal/*.chroot
+          sed -i 's|/tmp/tela-icons|https://github.com /tmp/tela-icons|g' config/hooks/normal/*.chroot
+          sed -i 's|https://github.com https://github.com|https://github.com|g' config/hooks/normal/*.chroot
+
       - name: Configure Debian Bookworm
         run: |
           mkdir -p build && cd build
           cp -r ../config .
+          MIRROR="http://debian.org"
+          SEC_MIRROR="http://debian.org"
           lb config \
             --mode debian \
             --distribution bookworm \
             --architectures amd64 \
             --binary-images iso-hybrid \
-            --mirror-bootstrap http://debian.org \
-            --mirror-chroot http://debian.org \
-            --mirror-binary http://debian.org \
-            --mirror-chroot-security http://debian.org \
-            --mirror-binary-security http://debian.org \
+            --mirror-bootstrap "$MIRROR" \
+            --mirror-chroot "$MIRROR" \
+            --mirror-binary "$MIRROR" \
+            --mirror-chroot-security "$SEC_MIRROR" \
+            --mirror-binary-security "$SEC_MIRROR" \
             --archive-areas "main contrib non-free non-free-firmware" \
             --apt-recommends false
 
