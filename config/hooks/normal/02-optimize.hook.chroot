@@ -1,0 +1,18 @@
+#!/bin/bash
+set -e
+
+# 2GB RAM ke liye ZRAM enable karein
+echo "ALGO=lz4" > /etc/default/zramswap
+echo "PERCENT=50" >> /etc/default/zramswap
+
+# Waydroid ko X11 (XFCE) mein chalane ke liye Desktop Shortcut
+mkdir -p /etc/skel/Desktop
+cat << 'EOF' > /etc/skel/Desktop/Android-Apps.desktop
+[Desktop Entry]
+Name=Android Apps (Waydroid)
+Exec=cage -- waydroid show-full-ui
+Icon=android
+Type=Application
+Categories=System;
+EOF
+chmod +x /etc/skel/Desktop/Android-Apps.desktop
