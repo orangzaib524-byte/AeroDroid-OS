@@ -10,6 +10,119 @@ jobs:
       - name: Checkout Repo
         uses: actions/checkout@v4
 
+      - name: Auto-Fix Hook Scripts Before Build
+        run: |
+          cat << 'HOOK1' > config/hooks/normal/01-waydroid.hook.chroot
+          #!/bin/bash
+          set -e
+          curl -s https://waydro.id | bash
+          apt-get update
+          apt-get install -y waydroid
+          HOOK1
+
+          cat << 'HOOK2' > config/hooks/normal/02-optimize.hook.chroot
+          #!/bin/bash
+          set -e
+
+          echo "ALGO=lz4" > /etc/default/zramswap
+          echo "PERCENT=50" >> /etc/default/zramswap
+
+          if git clone --depth=1 "https://github.com" /tmp/chromeos-theme; then
+            /tmp/chromeos-theme/install.sh -d /usr/share/themes -t default || true
+            rm -rf /tmp/chromeos-theme
+          fi
+
+          if git clone --depth=1 "https://github.com" /tmp/tela-icons; then
+            /tmp/tela-icons/install.sh -d /usr/share/icons standard || true
+            rm -rf /tmp/tela-icons
+          fi
+
+          mkdir -p /etc/skel/.config/xfce4/xfconf/xfce-perchannel-xml
+          cat << 'EOF' > /etc/skel/.config/xfce4/xfconf/xfce-perchannel-xml/xsettings.xml
+          <?xml version="1.0" encoding="UTF-8"?>
+          <channel name="xsettings" version="1.0">
+            <property name="Net" type="empty">
+              <property name="ThemeName" type="string" value="ChromeOS"/>
+              <property name="IconThemeName" type="string" value="Tela"/>
+            </property>
+          </channel>
+          EOF
+
+          cat << 'EOF' > /etc/skel/.config/xfce4/xfconf/xfce-perchannel-xml/xfwm4.xml
+          <?xml version="1.0" encoding="UTF-8"?>
+          <channel name="xfwm4" version="1.0">
+            <property name="general" type="empty">
+              <property name="theme" type="string" value="ChromeOS"/>
+              <property name="button_layout" type="string" value="O|HMC"/>
+            </property>
+          </channel>
+          EOF
+
+          cat << 'EOF' > /etc/skel/.config/xfce4/xfconf/xfce-perchannel-xml/xfce4-panel.xml
+          <?xml version="1.0" encoding="UTF-8"?>
+          <channel name="xfce4-panel" version="1.0">
+            <property name="configver" type="int" value="2"/>
+            <property name="panels" type="array">
+              <value type="int" value="1"/>
+              <property name="panel-1" type="empty">
+                <property name="position" type="string" value="p=8;x=0;y=0"/>
+                <property name="length" type="uint" value="100"/>
+                <property name="position-locked" type="bool" value="true"/>
+                <property name="size" type="uint" value="42"/>
+                <property name="background-style" type="uint" value="1"/>
+                <property name="background-rgba" type="array">
+                  <value type="double" value="0.12"/>
+                  <value type="double" value="0.13"/>
+                  <value type="double" value="0.15"/>
+                  <value type="double" value="0.88"/>
+                </property>
+                <property name="plugin-ids" type="array">
+                  <value type="int" value="1"/>
+                  <value type="int" value="2"/>
+                  <value type="int" value="3"/>
+                  <value type="int" value="4"/>
+                  <value type="int" value="5"/>
+                  <value type="int" value="6"/>
+                  <value type="int" value="7"/>
+                </property>
+              </property>
+            </property>
+            <property name="plugins" type="empty">
+              <property name="plugin-1" type="string" value="whiskermenu"/>
+              <property name="plugin-2" type="string" value="separator">
+                <property name="expand" type="bool" value="true"/>
+                <property name="style" type="uint" value="0"/>
+              </property>
+              <property name="plugin-3" type="string" value="tasklist">
+                <property name="show-labels" type="bool" value="false"/>
+                <property name="flat-buttons" type="bool" value="true"/>
+              </property>
+              <property name="plugin-4" type="string" value="separator">
+                <property name="expand" type="bool" value="true"/>
+                <property name="style" type="uint" value="0"/>
+              </property>
+              <property name="plugin-5" type="string" value="systray"/>
+              <property name="plugin-6" type="string" value="pulseaudio"/>
+              <property name="plugin-7" type="string" value="clock">
+                <property name="digital-format" type="string" value="%I:%M %p"/>
+              </property>
+            </property>
+          </channel>
+          EOF
+
+          mkdir -p /etc/skel/Desktop
+          cat << 'EOF' > /etc/skel/Desktop/Android-Apps.desktop
+          [Desktop Entry]
+          Name=Android Apps
+          Exec=cage -- waydroid show-full-ui
+          Icon=android
+          Type=Application
+          Categories=System;
+          EOF
+          chmod +x /etc/skel/Desktop/Android-Apps.desktop
+          HOOK2
+          chmod +x config/hooks/normal/*.chroot
+
       - name: Build ISO inside Native Debian Bookworm Container
         run: |
           docker run --rm --privileged \
@@ -21,7 +134,6 @@ jobs:
               apt-get install -y live-build debootstrap curl ca-certificates
               mkdir -p build && cd build
               cp -r ../config .
-              chmod +x config/hooks/normal/*.chroot
               lb config \
                 --mode debian \
                 --distribution bookworm \
