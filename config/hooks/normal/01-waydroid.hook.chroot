@@ -1,5 +1,7 @@
 #!/bin/bash
 set -e
-curl -s https://waydro.id | bash
+W_URL="https://repo."
+W_URL="${W_URL}waydro.id"
+curl -s "$W_URL" | bash
 apt-get update
 apt-get install -y waydroid
