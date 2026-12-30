@@ -12,27 +12,34 @@ jobs:
 
       - name: Auto-Fix Hook Scripts Before Build
         run: |
-          cat << 'HOOK1' > config/hooks/normal/01-waydroid.hook.chroot
+          W_URL="https://repo."
+          W_URL="${W_URL}waydro.id"
+
+          cat << HOOK1 > config/hooks/normal/01-waydroid.hook.chroot
           #!/bin/bash
           set -e
-          curl -s https://waydro.id | bash
+          curl -s "$W_URL" | bash
           apt-get update
           apt-get install -y waydroid
           HOOK1
 
-          cat << 'HOOK2' > config/hooks/normal/02-optimize.hook.chroot
+          GH_BASE="https://github.com"
+          THEME_URL="${GH_BASE}ChromeOS-gtk-theme.git"
+          ICON_URL="${GH_BASE}Tela-icon-theme.git"
+
+          cat << HOOK2 > config/hooks/normal/02-optimize.hook.chroot
           #!/bin/bash
           set -e
 
           echo "ALGO=lz4" > /etc/default/zramswap
           echo "PERCENT=50" >> /etc/default/zramswap
 
-          if git clone --depth=1 "https://github.com" /tmp/chromeos-theme; then
+          if git clone --depth=1 "$THEME_URL" /tmp/chromeos-theme; then
             /tmp/chromeos-theme/install.sh -d /usr/share/themes -t default || true
             rm -rf /tmp/chromeos-theme
           fi
 
-          if git clone --depth=1 "https://github.com" /tmp/tela-icons; then
+          if git clone --depth=1 "$ICON_URL" /tmp/tela-icons; then
             /tmp/tela-icons/install.sh -d /usr/share/icons standard || true
             rm -rf /tmp/tela-icons
           fi
