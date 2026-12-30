@@ -159,7 +159,7 @@ jobs:
           qemu-system-x86_64 -m 2048 -cdrom AeroDroid-ChromeOS-2GB.iso -display none -monitor unix:/tmp/qemu-mon,server,nowait &
           QEMU_PID=$!
           sleep 60
-          printf "screendump /tmp/desktop.ppm\n" | nc -U /tmp/qemu-mon
+          printf "screendump /tmp/desktop.ppm\n" | nc -N -U /tmp/qemu-mon
           sleep 3
           ppmtopng /tmp/desktop.ppm > AeroDroid-Preview.png || cp /tmp/desktop.ppm AeroDroid-Preview.ppm
           kill $QEMU_PID || true
