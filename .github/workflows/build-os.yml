@@ -15,7 +15,7 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y live-build debootstrap debian-archive-keyring
 
-      - name: Configure Debian Bookworm (Lightweight)
+      - name: Configure Debian Bookworm
         run: |
           mkdir -p build && cd build
           cp -r ../config .
@@ -27,6 +27,8 @@ jobs:
             --mirror-bootstrap http://debian.org \
             --mirror-chroot http://debian.org \
             --mirror-binary http://debian.org \
+            --mirror-chroot-security http://debian.org \
+            --mirror-binary-security http://debian.org \
             --archive-areas "main contrib non-free non-free-firmware" \
             --apt-recommends false
 
