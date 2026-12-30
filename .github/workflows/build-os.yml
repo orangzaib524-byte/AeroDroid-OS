@@ -10,49 +10,39 @@ jobs:
       - name: Checkout Repo
         uses: actions/checkout@v4
 
-      - name: Install Live-Build, Keyring & QEMU
+      - name: Build ISO inside Native Debian Bookworm Container
         run: |
-          sudo apt-get update
-          sudo apt-get install -y live-build debootstrap debian-archive-keyring qemu-system-x86 imagemagick netcat-openbsd grub-pc-bin grub-efi-amd64-bin
-
-      - name: Configure Debian Bookworm
-        run: |
-          mkdir -p build && cd build
-          cp -r ../config .
-          D_HOST="deb.debian.org"
-          D_PATH="debian"
-          MAIN_URL="http://${D_HOST}/${D_PATH}"
-          lb config \
-            --mode debian \
-            --distribution bookworm \
-            --architectures amd64 \
-            --binary-images iso-hybrid \
-            --bootloaders "grub-pc grub-efi" \
-            --mirror-bootstrap "$MAIN_URL" \
-            --mirror-chroot "$MAIN_URL" \
-            --mirror-binary "$MAIN_URL" \
-            --security false \
-            --firmware-chroot false \
-            --firmware-binary false \
-            --debian-installer false \
-            --archive-areas "main contrib non-free non-free-firmware" \
-            --apt-recommends false
-
-      - name: Build ISO
-        run: |
-          cd build
-          chmod +x config/hooks/normal/*.chroot
-          sudo lb build
+          docker run --rm --privileged \
+            -v "${{ github.workspace }}:/workspace" \
+            -w /workspace \
+            debian:bookworm bash -c '
+              set -e
+              apt-get update
+              apt-get install -y live-build debootstrap curl ca-certificates
+              mkdir -p build && cd build
+              cp -r ../config .
+              chmod +x config/hooks/normal/*.chroot
+              lb config \
+                --mode debian \
+                --distribution bookworm \
+                --architectures amd64 \
+                --binary-images iso-hybrid \
+                --archive-areas "main contrib non-free non-free-firmware" \
+                --apt-recommends false
+              lb build
+              cp *.iso /workspace/AeroDroid-ChromeOS-2GB.iso
+            '
 
       - name: Test ISO & Take Desktop Screenshot
         run: |
-          ISO_FILE=$(ls build/*.iso | head -n 1)
-          qemu-system-x86_64 -m 2048 -cdrom "$ISO_FILE" -display none -monitor unix:/tmp/qemu-mon,server,nowait &
+          sudo apt-get update
+          sudo apt-get install -y qemu-system-x86 netpbm netcat-openbsd
+          qemu-system-x86_64 -m 2048 -cdrom AeroDroid-ChromeOS-2GB.iso -display none -monitor unix:/tmp/qemu-mon,server,nowait &
           QEMU_PID=$!
           sleep 60
           printf "screendump /tmp/desktop.ppm\n" | nc -U /tmp/qemu-mon
           sleep 3
-          convert /tmp/desktop.ppm build/AeroDroid-Preview.png || cp /tmp/desktop.ppm build/AeroDroid-Preview.ppm
+          ppmtopng /tmp/desktop.ppm > AeroDroid-Preview.png || cp /tmp/desktop.ppm AeroDroid-Preview.ppm
           kill $QEMU_PID || true
 
       - name: Upload ISO and Screenshot to GitHub
@@ -60,5 +50,5 @@ jobs:
         with:
           name: AeroDroid-ChromeOS-2GB-Build
           path: |
-            build/*.iso
-            build/AeroDroid-Preview.*
+            AeroDroid-ChromeOS-2GB.iso
+            AeroDroid-Preview.*
