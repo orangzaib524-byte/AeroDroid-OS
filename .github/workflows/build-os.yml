@@ -10,10 +10,10 @@ jobs:
       - name: Checkout Repo
         uses: actions/checkout@v4
 
-      - name: Install Live-Build and Debian Keyring
+      - name: Install Live-Build, Keyring & QEMU
         run: |
           sudo apt-get update
-          sudo apt-get install -y live-build debootstrap debian-archive-keyring
+          sudo apt-get install -y live-build debootstrap debian-archive-keyring qemu-system-x86 imagemagick
 
       - name: Configure Debian Bookworm
         run: |
@@ -21,10 +21,7 @@ jobs:
           cp -r ../config .
           D_HOST="deb.debian.org"
           D_PATH="debian"
-          S_HOST="security.debian.org"
-          S_PATH="debian-security"
           MAIN_URL="http://${D_HOST}/${D_PATH}/"
-          SEC_URL="http://${S_HOST}/${S_PATH}/"
           lb config \
             --mode debian \
             --distribution bookworm \
@@ -33,8 +30,7 @@ jobs:
             --mirror-bootstrap "$MAIN_URL" \
             --mirror-chroot "$MAIN_URL" \
             --mirror-binary "$MAIN_URL" \
-            --mirror-chroot-security "$SEC_URL" \
-            --mirror-binary-security "$SEC_URL" \
+            --security false \
             --archive-areas "main contrib non-free non-free-firmware" \
             --apt-recommends false
 
@@ -44,8 +40,21 @@ jobs:
           chmod +x config/hooks/normal/*.chroot
           sudo lb build
 
-      - name: Upload ISO to GitHub
+      - name: Test ISO & Take Desktop Screenshot
+        run: |
+          ISO_FILE=$(ls build/*.iso | head -n 1)
+          qemu-system-x86_64 -m 2048 -cdrom "$ISO_FILE" -display none -monitor unix:/tmp/qemu-mon,server,nowait &
+          QEMU_PID=$!
+          sleep 60
+          echo "screendump /tmp/desktop.ppm" | socat - UNIX-CONNECT:/tmp/qemu-mon || printf "screendump /tmp/desktop.ppm\n" | nc -U /tmp/qemu-mon
+          sleep 3
+          convert /tmp/desktop.ppm build/AeroDroid-Preview.png || cp /tmp/desktop.ppm build/AeroDroid-Preview.ppm
+          kill $QEMU_PID || true
+
+      - name: Upload ISO and Screenshot to GitHub
         uses: actions/upload-artifact@v4
         with:
-          name: AeroDroid-ChromeOS-2GB-ISO
-          path: build/*.iso
+          name: AeroDroid-ChromeOS-2GB-Build
+          path: |
+            build/*.iso
+            build/AeroDroid-Preview.*
