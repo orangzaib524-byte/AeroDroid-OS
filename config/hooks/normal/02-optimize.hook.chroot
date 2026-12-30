@@ -1,11 +1,11 @@
 #!/bin/bash
 set -e
 
-# 1. 2GB RAM ke liye ZRAM enable karein (50% compressed RAM)
+# 1. 2GB RAM ke liye ZRAM enable karein
 echo "ALGO=lz4" > /etc/default/zramswap
 echo "PERCENT=50" >> /etc/default/zramswap
 
-# 2. Original ChromeOS GTK Theme aur Tela Icons GitHub se install karein
+# 2. ChromeOS Theme aur Tela Icons install karein
 git clone --depth=1 https://github.com /tmp/chromeos-theme
 /tmp/chromeos-theme/install.sh -d /usr/share/themes -t default
 rm -rf /tmp/chromeos-theme
@@ -26,7 +26,7 @@ cat << 'EOF' > /etc/skel/.config/xfce4/xfconf/xfce-perchannel-xml/xsettings.xml
 </channel>
 EOF
 
-# 4. Window Titlebar ko bhi ChromeOS style dein
+# 4. Window Titlebar ko ChromeOS style dein
 cat << 'EOF' > /etc/skel/.config/xfce4/xfconf/xfce-perchannel-xml/xfwm4.xml
 <?xml version="1.0" encoding="UTF-8"?>
 <channel name="xfwm4" version="1.0">
