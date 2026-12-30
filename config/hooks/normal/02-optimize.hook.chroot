@@ -1,12 +1,11 @@
 #!/bin/bash
 set -e
 
-# 1. 2GB RAM ke liye ZRAM enable karein
+# 1. 2GB RAM ke liye ZRAM enable karein (50% compressed RAM)
 echo "ALGO=lz4" > /etc/default/zramswap
 echo "PERCENT=50" >> /etc/default/zramswap
 
-# 2. ChromeOS Theme aur Icons download karke install karein
-apt-get install -y git gtk2-engines-murrine sassc
+# 2. Original ChromeOS GTK Theme aur Tela Icons GitHub se install karein
 git clone --depth=1 https://github.com /tmp/chromeos-theme
 /tmp/chromeos-theme/install.sh -d /usr/share/themes -t default
 rm -rf /tmp/chromeos-theme
@@ -15,7 +14,7 @@ git clone --depth=1 https://github.com /tmp/tela-icons
 /tmp/tela-icons/install.sh -d /usr/share/icons standard
 rm -rf /tmp/tela-icons
 
-# 3. Naye user ke liye ChromeOS Theme aur Icons default set karein
+# 3. Default Theme aur Icons apply karein
 mkdir -p /etc/skel/.config/xfce4/xfconf/xfce-perchannel-xml
 cat << 'EOF' > /etc/skel/.config/xfce4/xfconf/xfce-perchannel-xml/xsettings.xml
 <?xml version="1.0" encoding="UTF-8"?>
@@ -27,7 +26,71 @@ cat << 'EOF' > /etc/skel/.config/xfce4/xfconf/xfce-perchannel-xml/xsettings.xml
 </channel>
 EOF
 
-# 4. Waydroid (Android Apps) ka Desktop Shortcut
+# 4. Window Titlebar ko bhi ChromeOS style dein
+cat << 'EOF' > /etc/skel/.config/xfce4/xfconf/xfce-perchannel-xml/xfwm4.xml
+<?xml version="1.0" encoding="UTF-8"?>
+<channel name="xfwm4" version="1.0">
+  <property name="general" type="empty">
+    <property name="theme" type="string" value="ChromeOS"/>
+    <property name="button_layout" type="string" value="O|HMC"/>
+  </property>
+</channel>
+EOF
+
+# 5. Neeche Center mein Original ChromeOS Taskbar (Shelf) set karein
+cat << 'EOF' > /etc/skel/.config/xfce4/xfconf/xfce-perchannel-xml/xfce4-panel.xml
+<?xml version="1.0" encoding="UTF-8"?>
+<channel name="xfce4-panel" version="1.0">
+  <property name="configver" type="int" value="2"/>
+  <property name="panels" type="array">
+    <value type="int" value="1"/>
+    <property name="panel-1" type="empty">
+      <property name="position" type="string" value="p=8;x=0;y=0"/>
+      <property name="length" type="uint" value="100"/>
+      <property name="position-locked" type="bool" value="true"/>
+      <property name="size" type="uint" value="42"/>
+      <property name="background-style" type="uint" value="1"/>
+      <property name="background-rgba" type="array">
+        <value type="double" value="0.12"/>
+        <value type="double" value="0.13"/>
+        <value type="double" value="0.15"/>
+        <value type="double" value="0.88"/>
+      </property>
+      <property name="plugin-ids" type="array">
+        <value type="int" value="1"/>
+        <value type="int" value="2"/>
+        <value type="int" value="3"/>
+        <value type="int" value="4"/>
+        <value type="int" value="5"/>
+        <value type="int" value="6"/>
+        <value type="int" value="7"/>
+      </property>
+    </property>
+  </property>
+  <property name="plugins" type="empty">
+    <property name="plugin-1" type="string" value="whiskermenu"/>
+    <property name="plugin-2" type="string" value="separator">
+      <property name="expand" type="bool" value="true"/>
+      <property name="style" type="uint" value="0"/>
+    </property>
+    <property name="plugin-3" type="string" value="tasklist">
+      <property name="show-labels" type="bool" value="false"/>
+      <property name="flat-buttons" type="bool" value="true"/>
+    </property>
+    <property name="plugin-4" type="string" value="separator">
+      <property name="expand" type="bool" value="true"/>
+      <property name="style" type="uint" value="0"/>
+    </property>
+    <property name="plugin-5" type="string" value="systray"/>
+    <property name="plugin-6" type="string" value="pulseaudio"/>
+    <property name="plugin-7" type="string" value="clock">
+      <property name="digital-format" type="string" value="%I:%M %p"/>
+    </property>
+  </property>
+</channel>
+EOF
+
+# 6. Waydroid (Android Apps) ka Desktop Shortcut
 mkdir -p /etc/skel/Desktop
 cat << 'EOF' > /etc/skel/Desktop/Android-Apps.desktop
 [Desktop Entry]
